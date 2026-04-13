@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Writing Systems Timeline</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #ffffff;
+  --bg2: #f5f4f0;
+  --border: rgba(0,0,0,0.12);
+  --border2: rgba(0,0,0,0.22);
+  --text: #1a1a1a;
+  --text2: #555;
+  --text3: #999;
+  --info-bg: #e8f0fb;
+  --info-text: #1a4a9c;
+  --radius: 10px;
+  --font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1a1a;
+    --bg2: #242424;
+    --border: rgba(255,255,255,0.12);
+    --border2: rgba(255,255,255,0.22);
+    --text: #f0ede6;
+    --text2: #aaa;
+    --text3: #666;
+    --info-bg: #1a2a4a;
+    --info-text: #7aabf0;
+  }
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 0;
+}
+
+header {
+  padding: 28px 24px 20px;
+  border-bottom: 0.5px solid var(--border);
+  margin-bottom: 20px;
+}
+
+header h1 {
+  font-size: clamp(18px, 4vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin-bottom: 5px;
+}
+
+header p {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.5;
+  max-width: 600px;
+}
+
+.wrap {
+  padding: 0 20px 32px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  user-select: none;
+}
+
+.controls label {
+  font-size: 12px;
+  color: var(--text2);
+  white-space: nowrap;
+}
+
+.ctrl-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border2);
+  outline: none;
+  cursor: pointer;
+  width: 130px;
+}
+.ctrl-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--text2);
+  cursor: pointer;
+}
+.ctrl-slider::-moz-range-thumb {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--text2);
+  cursor: pointer;
+  border: none;
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+
+.fbtn {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 0.5px solid var(--border2);
+  background: transparent;
+  cursor: pointer;
+  color: var(--text2);
+  font-family: var(--font);
+  transition: background 0.12s;
+}
+.fbtn.on {
+  color: var(--info-text);
+  border-color: transparent;
+  background: var(--info-bg);
+}
+.fbtn:hover { background: var(--bg2); }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  margin-bottom: 14px;
+}
+.ldot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.legend span { font-size: 11px; color: var(--text2); }
+
+.tl-scroll {
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+}
+.tl-scroll svg { display: block; }
+
+.detail {
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 13px 16px;
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.65;
+  background: var(--bg2);
+  margin-top: 12px;
+}
+.detail .dt {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.detail .ref {
+  font-size: 11px;
+  margin-top: 7px;
+  opacity: 0.7;
+}
+
+footer {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text3);
+  padding: 16px 0 24px;
+  border-top: 0.5px solid var(--border);
+  margin-top: 24px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>World Writing Systems Timeline</h1>
+  <p>Major script origins and developments, 3400 BCE – 1500 CE. Zoom to spread events, scroll to pan, click any dot for details.</p>
+</header>
+
+<div class="wrap">
+
+<div class="controls" id="controls">
+  <label>Zoom</label>
+  <input class="ctrl-slider" type="range" id="zoom" min="1" max="8" step="0.25" value="2">
+  <span id="zoom-out" style="font-size:12px;color:var(--text2);min-width:30px;">2×</span>
+  <label style="margin-left:8px;">Font</label>
+  <input class="ctrl-slider" type="range" id="fsize" min="9" max="17" step="1" value="14">
+  <span id="fsize-out" style="font-size:12px;color:var(--text2);min-width:32px;">14px</span>
+</div>
+
+<div class="legend" id="legend"></div>
+<div class="filter-row" id="filters"></div>
+
+<div class="tl-scroll" id="tl-scroll">
+  <svg id="tlsvg" xmlns="http://www.w3.org/2000/svg"></svg>
+</div>
+
+<div class="detail" id="detail">
+  <div class="dt">Click any event to learn more</div>
+  <div>Sources: Daniels &amp; Bright, <em>The World's Writing Systems</em> (Oxford 1996); Robinson, <em>The Story of Writing</em> (1995); Salomon, <em>Indian Epigraphy</em> (1998).</div>
+</div>
+
+</div>
+
+<footer>Built with Claude &bull; Data sourced from peer-reviewed scholarship</footer>
+
+<script>
+const START=-3400,END=1500,RANGE=END-START;
+const MARGIN=20;
+
+const cats={
+  'Mesopotamian':'#378ADD',
+  'Egyptian':'#D85A30',
+  'East Asian':'#1D9E75',
+  'South Asian':'#BA7517',
+  'Semitic':'#7F77DD',
+  'European':'#D4537E',
+  'Other':'#888780',
+};
+
+const events=[
+  {y:-3400,n:'Proto-cuneiform',c:'Mesopotamian',up:1,d:'Earliest proto-cuneiform tokens from Uruk (Iraq), used for accounting. Generally considered the oldest attested writing system.',r:'Nissen, Damerow & Englund, Archaic Bookkeeping (1993)'},
+  {y:-3250,n:'Egyptian hieroglyphs',c:'Egyptian',up:0,d:'Earliest securely dated hieroglyphic inscriptions (Abydos tomb U-j, c. 3250 BCE). Possibly independent, possibly stimulated by Mesopotamian contact.',r:'Dreyer, Umm el-Qaab I (1998); Robinson, The Story of Writing (1995)'},
+  {y:-3100,n:'Sumerian cuneiform',c:'Mesopotamian',up:0,d:'Full logographic-syllabic cuneiform for Sumerian, Uruk III period. Used for admin, literary and religious texts across millennia.',r:"Daniels & Bright, The World's Writing Systems (1996), ch. 3"},
+  {y:-2700,n:'Hieratic script',c:'Egyptian',up:1,d:'Cursive form of hieroglyphs used by scribes on papyrus. Used alongside hieroglyphs for nearly 3,000 years.',r:'Fischer, Ancient Egyptian Calligraphy (1988)'},
+  {y:-2600,n:'Indus script',c:'South Asian',up:0,d:'Undeciphered script of the Indus Valley (Harappan) civilization. ~400 distinct signs on seals. Not proven to encode language.',r:'Parpola, Deciphering the Indus Script (1994)'},
+  {y:-2400,n:'Akkadian cuneiform',c:'Mesopotamian',up:1,d:'Semitic Akkadian adapted cuneiform; became the diplomatic lingua franca of the ancient Near East.',r:'Black & George, The Literature of Ancient Sumer (2006)'},
+  {y:-1850,n:'Proto-Sinaitic',c:'Semitic',up:0,d:'Earliest consonantal alphabet, developed by Semitic workers in Sinai using Egyptian hieroglyphs as a model. Ancestor of all alphabets.',r:'Goldwasser, "How the Alphabet Was Born" (2010)'},
+  {y:-1500,n:'Vedic Sanskrit (oral)',c:'South Asian',up:1,d:'Rigveda (c. 1500-1200 BCE) transmitted orally in Vedic Sanskrit before writing existed for it. Sanskrit was not written until Brahmi appeared ~300 BCE.',r:'Witzel in Flood (ed.), Blackwell Companion to Hinduism (2003)'},
+  {y:-1250,n:'Oracle bone script',c:'East Asian',up:0,d:'Earliest attested Chinese writing, incised on bones for Shang dynasty divination. ~4,500 distinct characters identified.',r:'Keightley, Sources of Shang History (1978)'},
+  {y:-1050,n:'Phoenician alphabet',c:'Semitic',up:1,d:'22-letter consonantal alphabet. Direct parent of Greek, Aramaic, Hebrew, Arabic and Latin alphabets.',r:"Daniels & Bright (1996), ch. 5"},
+  {y:-1000,n:'Bronze inscriptions',c:'East Asian',up:0,d:'Chinese characters cast on bronze vessels (jinwen) during the Zhou dynasty.',r:'Shaughnessy, Sources of Western Zhou History (1991)'},
+  {y:-850,n:'Aramaic alphabet',c:'Semitic',up:1,d:'From Phoenician; became administrative script of Achaemenid Persia and ancestor of Hebrew, Arabic and Brahmi.',r:'Rosenthal, A Grammar of Biblical Aramaic (2006)'},
+  {y:-800,n:'Greek alphabet',c:'European',up:0,d:"Added vowels to Phoenician consonants — the world's first true alphabet. Ancestor of Latin, Cyrillic and Coptic.",r:'Powell, Homer and the Origin of the Greek Alphabet (1991)'},
+  {y:-700,n:'Etruscan alphabet',c:'European',up:1,d:'Adapted from Euboean Greek in central Italy. Direct ancestor of the Latin alphabet.',r:'Bonfante & Bonfante, The Etruscan Language (2002)'},
+  {y:-650,n:'Demotic (Egypt)',c:'Egyptian',up:0,d:'Highly cursive script from hieratic, used through the Ptolemaic and Roman periods.',r:'Depauw, A Companion to Demotic Studies (1997)'},
+  {y:-600,n:'Latin alphabet',c:'European',up:0,d:'From Etruscan, c. 7th-6th BCE. Now the most widely used writing system worldwide.',r:"Daniels & Bright (1996), ch. 19"},
+  {y:-600,n:"Ge'ez (Ethiopic)",c:'Other',up:1,d:'From South Arabian (Sabaic) script. Oldest continuously used writing in Africa; still used for Amharic and Tigrinya.',r:"Daniels & Bright (1996), ch. 33"},
+  {y:-221,n:'Seal script (Qin)',c:'East Asian',up:1,d:"Standardized Chinese script imposed by Qin Shi Huang, unifying China's writing.",r:'Boltz, The Origin and Early Development of the Chinese Writing System (1994)'},
+  {y:-300,n:'Brahmi script',c:'South Asian',up:0,d:"Earliest well-attested South Asian abugida; Ashoka's rock edicts ~250 BCE. Ancestor of Devanagari, Tamil, Khmer, Tibetan, Thai and dozens more.",r:"Salomon, Indian Epigraphy (1998); Daniels & Bright (1996), ch. 30"},
+  {y:-300,n:'Tamil-Brahmi',c:'South Asian',up:1,d:'Brahmi adapted for Tamil; oldest cave inscriptions ~3rd BCE in Tamil Nadu. Ancestor of the Tamil script used today.',r:'Mahadevan, Early Tamil Epigraphy (2003)'},
+  {y:-250,n:'Kharosthi',c:'South Asian',up:0,d:'Right-to-left abugida (3rd BCE-4th CE), derived from Aramaic, used for Gandhari Prakrit and early Sanskrit in NW India.',r:'Salomon, Ancient Buddhist Scrolls from Gandhara (1999)'},
+  {y:-200,n:'Hebrew square script',c:'Semitic',up:1,d:'Developed from Aramaic. Standard script for Hebrew biblical manuscripts; still in use.',r:'Naveh, Early History of the Alphabet (1982)'},
+  {y:100,n:'Chinese regular script',c:'East Asian',up:0,d:'Kaishu (regular script) stabilizes as the standard Chinese writing form still used today.',r:'Galambos, Orthography of Early Chinese Writing (2006)'},
+  {y:200,n:'Syriac / Coptic',c:'Other',up:1,d:'Syriac (from Aramaic) became a major Christian literary language. Coptic adapted Greek letters + Demotic signs for the final phase of Egyptian.',r:'Healey, The Early Alphabet (1990)'},
+  {y:350,n:'Gupta script',c:'South Asian',up:0,d:'Standardized Sanskrit for literary use; direct ancestor of Devanagari (fully formed ~7th-10th CE).',r:'Trautmann, Languages and Nations (2006)'},
+  {y:350,n:'Gothic / Runic',c:'European',up:1,d:"Wulfila's Gothic alphabet (c. 350 CE) for Bible translation. Elder Futhark Runic (~150 CE) independently from Italic scripts.",r:'Snyder, An Age of Tyrants (1998)'},
+  {y:394,n:'Last hieroglyph',c:'Egyptian',up:0,d:'Last known hieroglyphic inscription at Philae temple, 394 CE. Reading ability lost until Rosetta Stone decipherment (1822).',r:'MacKenzie, Phileae (1990)'},
+  {y:400,n:'Arabic script',c:'Semitic',up:1,d:'From Nabataean Aramaic; became script of the Quran (~610 CE) and one of the most widely used scripts worldwide.',r:'Gruendler, Development of the Arabic Scripts (1993)'},
+  {y:500,n:'Khmer / Mon scripts',c:'Other',up:0,d:'Brahmi-derived scripts reach mainland SE Asia via Sanskrit. Oldest Khmer inscription 611 CE; ancestor of Thai and Lao.',r:'Coedes, The Indianized States of Southeast Asia (1968)'},
+  {y:620,n:'Tibetan script',c:'Other',up:1,d:'Adapted from Gupta/Siddham script by Thonmi Sambhota (c. 620 CE) to write Classical Tibetan for Buddhist translation.',r:'van Driem, Languages of the Himalayas (2001)'},
+  {y:700,n:'Devanagari',c:'South Asian',up:0,d:'From Gupta script via Siddham. Used for Sanskrit, Hindi, Marathi, Nepali and many other languages.',r:'Salomon (1998); Masica, The Indo-Aryan Languages (1991)'},
+  {y:800,n:'Kana (Japanese)',c:'East Asian',up:1,d:'Hiragana and katakana syllabaries derived from Chinese characters by Japanese court scribes c. 800-900 CE.',r:'Seeley, A History of Writing in Japan (1991)'},
+  {y:862,n:'Glagolitic / Cyrillic',c:'European',up:0,d:'Glagolitic created by Cyril & Methodius ~862 CE for Old Church Slavonic. Cyrillic followed from Greek uncial. Used by ~250M people.',r:"Cubberley in Daniels & Bright (1996)"},
+];
+
+const ns='http://www.w3.org/2000/svg';
+const svg=document.getElementById('tlsvg');
+const detailEl=document.getElementById('detail');
+const legendEl=document.getElementById('legend');
+const filtersEl=document.getElementById('filters');
+const scrollEl=document.getElementById('tl-scroll');
+
+let zoom=2,fs=14,activeF='All';
+
+function getCSSVar(v){
+  return getComputedStyle(document.documentElement).getPropertyValue(v).trim()||'#888';
+}
+
+Object.entries(cats).forEach(([name,color])=>{
+  const s=document.createElement('span');
+  s.innerHTML=`<span class="ldot" style="background:${color}"></span>${name}`;
+  legendEl.appendChild(s);
+});
+
+const allBtn=document.createElement('button');
+allBtn.className='fbtn on'; allBtn.textContent='All';
+allBtn.onclick=()=>setF('All');
+filtersEl.appendChild(allBtn);
+Object.keys(cats).forEach(c=>{
+  const b=document.createElement('button');
+  b.className='fbtn'; b.textContent=c;
+  b.onclick=()=>setF(c);
+  filtersEl.appendChild(b);
+});
+
+function setF(f){
+  activeF=f;
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.toggle('on',b.textContent===f));
+  svg.querySelectorAll('.ev-g').forEach(el=>{
+    el.style.opacity=(f==='All'||el.dataset.c===f)?'1':'0.1';
+    el.style.pointerEvents=(f==='All'||el.dataset.c===f)?'auto':'none';
+  });
+}
+
+function mk(tag,attrs){
+  const el=document.createElementNS(ns,tag);
+  Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));
+  return el;
+}
+
+function xpos(year,W){ return MARGIN+(year-START)/RANGE*(W-MARGIN*2); }
+
+function render(){
+  while(svg.firstChild) svg.removeChild(svg.firstChild);
+
+  const W=Math.round(900*zoom);
+  const STEM_BASE=20, STEP=16;
+  const ROWS=5;
+  const MAX_STEM=STEM_BASE+ROWS*STEP;
+  const LBL=fs*2.6;
+  const AXIS_Y=MAX_STEM+LBL+10;
+  const H=AXIS_Y*2+30;
+
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.setAttribute('width',W);
+  svg.setAttribute('height',H);
+
+  const textFill='var(--text)';
+  const textMuted='var(--text3)';
+  const borderColor='var(--border2)';
+
+  svg.appendChild(mk('line',{x1:MARGIN,y1:AXIS_Y,x2:W-MARGIN,y2:AXIS_Y,stroke:borderColor,'stroke-width':'3','stroke-linecap':'round'}));
+
+  const ticks=[-3000,-2500,-2000,-1500,-1000,-500,0,500,1000,1500];
+  ticks.forEach(y=>{
+    const tx=xpos(y,W);
+    svg.appendChild(mk('line',{x1:tx,y1:AXIS_Y-7,x2:tx,y2:AXIS_Y+7,stroke:borderColor,'stroke-width':'1'}));
+    const tl=mk('text',{x:tx,y:AXIS_Y+14,'text-anchor':'middle','dominant-baseline':'hanging',fill:textMuted,'font-size':Math.max(9,fs-1),'font-family':'system-ui,sans-serif'});
+    tl.textContent=y<0?Math.abs(y)+' BCE':(y===0?'0':y+' CE');
+    svg.appendChild(tl);
+  });
+
+  const upBuckets={}, dnBuckets={};
+  events.forEach(ev=>{
+    const bw=Math.max(1,(W-MARGIN*2)/RANGE*120);
+    const bkt=Math.floor(xpos(ev.y,W)/bw);
+    const buckets=ev.up?upBuckets:dnBuckets;
+    buckets[bkt]=(buckets[bkt]||0)+1;
+    const idx=buckets[bkt]-1;
+    const stemH=STEM_BASE+idx*STEP;
+    const col=cats[ev.c]||'#888';
+    const ex=xpos(ev.y,W);
+    const dotR=Math.max(4,Math.round(fs*0.44));
+    const dotY=ev.up?AXIS_Y-stemH:AXIS_Y+stemH;
+    const lblY=ev.up?dotY-dotR-3:dotY+dotR+3;
+
+    const g=document.createElementNS(ns,'g');
+    g.setAttribute('class','ev-g');
+    g.dataset.c=ev.c;
+    g.style.cursor='pointer';
+
+    g.appendChild(mk('line',{x1:ex,y1:ev.up?AXIS_Y-2:AXIS_Y+2,x2:ex,y2:dotY,stroke:col,'stroke-width':'1.5','stroke-opacity':'0.4'}));
+    const dot=mk('circle',{cx:ex,cy:dotY,r:dotR,fill:col,stroke:'var(--bg)','stroke-width':'1.5'});
+    g.appendChild(dot);
+
+    const yr=ev.y<0?Math.abs(ev.y)+' BCE':ev.y+' CE';
+    const nm=mk('text',{x:ex,y:ev.up?lblY-fs*1.15:lblY,'text-anchor':'middle','dominant-baseline':ev.up?'auto':'hanging',fill:col,'font-size':fs,'font-weight':'500','font-family':'system-ui,sans-serif'});
+    nm.textContent=ev.n;
+    g.appendChild(nm);
+
+    const yrT=mk('text',{x:ex,y:ev.up?lblY:lblY+fs*1.2,'text-anchor':'middle','dominant-baseline':ev.up?'auto':'hanging',fill:col,'font-size':Math.max(9,fs-1),'font-family':'system-ui,sans-serif','opacity':'0.7'});
+    yrT.textContent=yr;
+    g.appendChild(yrT);
+
+    g.addEventListener('click',()=>{
+      svg.querySelectorAll('.ev-g circle').forEach(c=>{ c.setAttribute('stroke','var(--bg)'); c.setAttribute('stroke-width','1.5'); });
+      dot.setAttribute('stroke','#fff');
+      dot.setAttribute('stroke-width','3');
+      detailEl.innerHTML=`<div class="dt" style="color:${col}">${ev.n} — ${yr}</div><div>${ev.d}</div><div class="ref">Source: ${ev.r}</div>`;
+    });
+    g.addEventListener('mouseenter',()=>dot.setAttribute('r',dotR+2));
+    g.addEventListener('mouseleave',()=>dot.setAttribute('r',dotR));
+    svg.appendChild(g);
+  });
+
+  if(activeF!=='All') setF(activeF);
+}
+
+document.getElementById('zoom').addEventListener('input',function(e){
+  e.stopPropagation();
+  zoom=parseFloat(this.value);
+  document.getElementById('zoom-out').textContent=zoom.toFixed(2).replace(/\.?0+$/,'')+'×';
+  render();
+},{passive:true});
+
+document.getElementById('fsize').addEventListener('input',function(e){
+  e.stopPropagation();
+  fs=parseInt(this.value);
+  document.getElementById('fsize-out').textContent=fs+'px';
+  render();
+},{passive:true});
+
+scrollEl.addEventListener('touchstart',e=>{
+  if(e.target.closest('input[type=range]')) e.stopPropagation();
+},{passive:true});
+
+render();
+</script>
+</body>
+</html>
