@@ -14,9 +14,17 @@
   --border2: rgba(0,0,0,0.22);
   --text: #1a1a1a;
   --text2: #555;
-  --text3: #999;
+  --text3: #6b6b6b;
   --info-bg: #e8f0fb;
   --info-text: #1a4a9c;
+  --mesopotamian: #1d64ae;
+  --egyptian: #b03f17;
+  --east-asian: #0f7052;
+  --south-asian: #8a5410;
+  --semitic: #5a50c4;
+  --european: #b0305e;
+  --other: #62615b;
+  --aegean: #0b5a46;
   --radius: 10px;
   --font: system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
@@ -29,9 +37,17 @@
     --border2: rgba(255,255,255,0.22);
     --text: #f0ede6;
     --text2: #aaa;
-    --text3: #666;
+    --text3: #999;
     --info-bg: #1a2a4a;
     --info-text: #7aabf0;
+    --mesopotamian: #6fb0f0;
+    --egyptian: #f08a63;
+    --east-asian: #3cc79a;
+    --south-asian: #e0a040;
+    --semitic: #a9a3f0;
+    --european: #ec8aaf;
+    --other: #b5b4ad;
+    --aegean: #4fb394;
   }
 }
 
@@ -89,7 +105,6 @@ header p {
   height: 4px;
   border-radius: 2px;
   background: var(--border2);
-  outline: none;
   cursor: pointer;
   width: 130px;
 }
@@ -118,6 +133,7 @@ header p {
 .fbtn {
   font-size: 11px;
   padding: 3px 10px;
+  min-height: 24px;
   border-radius: 20px;
   border: 0.5px solid var(--border2);
   background: transparent;
@@ -152,9 +168,11 @@ header p {
   overflow-x: auto;
   overflow-y: visible;
   -webkit-overflow-scrolling: touch;
-  touch-action: pan-x;
 }
 .tl-scroll svg { display: block; }
+.ev-g { cursor: pointer; outline: none; }
+.ev-g text, .tick { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+.ctrl-slider:focus-visible, .fbtn:focus-visible, .ev-g:focus-visible { outline: 2px solid var(--info-text); outline-offset: 3px; }
 
 .detail {
   border: 0.5px solid var(--border);
@@ -175,7 +193,6 @@ header p {
 .detail .ref {
   font-size: 11px;
   margin-top: 7px;
-  opacity: 0.7;
 }
 
 footer {
@@ -198,22 +215,22 @@ footer {
 <div class="wrap">
 
 <div class="controls" id="controls">
-  <label>Zoom</label>
+  <label for="zoom">Zoom</label>
   <input class="ctrl-slider" type="range" id="zoom" min="1" max="8" step="0.25" value="2">
   <span id="zoom-out" style="font-size:12px;color:var(--text2);min-width:30px;">2×</span>
-  <label style="margin-left:8px;">Font</label>
+  <label for="fsize" style="margin-left:8px;">Font</label>
   <input class="ctrl-slider" type="range" id="fsize" min="9" max="17" step="1" value="14">
   <span id="fsize-out" style="font-size:12px;color:var(--text2);min-width:32px;">14px</span>
 </div>
 
 <div class="legend" id="legend"></div>
-<div class="filter-row" id="filters"></div>
+<div class="filter-row" id="filters" role="group" aria-label="Show"></div>
 
 <div class="tl-scroll" id="tl-scroll">
-  <svg id="tlsvg" xmlns="http://www.w3.org/2000/svg"></svg>
+  <svg id="tlsvg" role="group" aria-label="Timeline, oldest first" xmlns="http://www.w3.org/2000/svg"></svg>
 </div>
 
-<div class="detail" id="detail">
+<div class="detail" id="detail" aria-live="polite">
   <div class="dt">Click any event to learn more</div>
   <div>Sources: Daniels &amp; Bright, <em>The World's Writing Systems</em> (Oxford 1996); Robinson, <em>The Story of Writing</em> (1995); Salomon, <em>Indian Epigraphy</em> (1998).</div>
 </div>
@@ -227,14 +244,14 @@ const START=-3400,END=1500,RANGE=END-START;
 const MARGIN=20;
 
 const cats={
-  'Mesopotamian':'#378ADD',
-  'Egyptian':'#D85A30',
-  'East Asian':'#1D9E75',
-  'South Asian':'#BA7517',
-  'Semitic':'#7F77DD',
-  'European':'#D4537E',
-  'Other':'#888780',
-  'Aegean':'#0F6E56',
+  'Mesopotamian':'var(--mesopotamian)',
+  'Egyptian':'var(--egyptian)',
+  'East Asian':'var(--east-asian)',
+  'South Asian':'var(--south-asian)',
+  'Semitic':'var(--semitic)',
+  'European':'var(--european)',
+  'Other':'var(--other)',
+  'Aegean':'var(--aegean)',
 };
 
 const events=[
@@ -299,22 +316,29 @@ Object.entries(cats).forEach(([name,color])=>{
 });
 
 const allBtn=document.createElement('button');
-allBtn.className='fbtn on'; allBtn.textContent='All';
+allBtn.className='fbtn on'; allBtn.textContent='All'; allBtn.setAttribute('aria-pressed','true');
 allBtn.onclick=()=>setF('All');
 filtersEl.appendChild(allBtn);
 Object.keys(cats).forEach(c=>{
   const b=document.createElement('button');
-  b.className='fbtn'; b.textContent=c;
+  b.className='fbtn'; b.textContent=c; b.setAttribute('aria-pressed','false');
   b.onclick=()=>setF(c);
   filtersEl.appendChild(b);
 });
 
 function setF(f){
   activeF=f;
-  document.querySelectorAll('.fbtn').forEach(b=>b.classList.toggle('on',b.textContent===f));
-  svg.querySelectorAll('.ev-g').forEach(el=>{
-    el.style.opacity=(f==='All'||el.dataset.c===f)?'1':'0.1';
-    el.style.pointerEvents=(f==='All'||el.dataset.c===f)?'auto':'none';
+  document.querySelectorAll('.fbtn').forEach(b=>{
+    b.classList.toggle('on',b.textContent===f);
+    b.setAttribute('aria-pressed',b.textContent===f);
+  });
+  svg.querySelectorAll('[data-c]').forEach(el=>{
+    const on=f==='All'||el.dataset.c===f;
+    el.style.opacity=on?'1':'0.1';
+    if(!el.matches('.ev-g')) return;
+    el.style.pointerEvents=on?'auto':'none';
+    el.setAttribute('tabindex',on?'0':'-1');
+    el.setAttribute('aria-hidden',!on);
   });
 }
 
@@ -326,73 +350,102 @@ function mk(tag,attrs){
 
 function xpos(year,W){ return MARGIN+(year-START)/RANGE*(W-MARGIN*2); }
 
+const yearText=y=>y<0?Math.abs(y)+' BCE':y+' CE';
+const pen=document.createElement('canvas').getContext('2d');
+function textWidth(text,size){
+  pen.font=`500 ${size}px system-ui,sans-serif`;
+  return pen.measureText(text).width;
+}
+
+// Where each event goes, oldest first: on its side of the axis, in the nearest
+// row where its label touches no other. Labels stay inside the drawing.
+function layout(W){
+  const rows={0:[],1:[]}; // for each side, where the last label in each row ends
+  return [...events].sort((a,b)=>a.y-b.y).map(ev=>{
+    const ex=xpos(ev.y,W);
+    const half=Math.max(textWidth(ev.n,fs),textWidth(yearText(ev.y),Math.max(9,fs-1)))/2+4;
+    const lx=Math.min(Math.max(ex,half),W-half);
+    const ends=rows[ev.up];
+    let row=ends.findIndex(end=>end<=lx-half);
+    if(row<0) row=ends.length;
+    ends[row]=lx+half;
+    return {ev,ex,lx,row};
+  });
+}
+
 function render(){
   while(svg.firstChild) svg.removeChild(svg.firstChild);
 
   const W=Math.round(900*zoom);
-  const STEM_BASE=20, STEP=16;
-  const ROWS=5;
-  const MAX_STEM=STEM_BASE+ROWS*STEP;
-  const LBL=fs*2.6;
-  const AXIS_Y=MAX_STEM+LBL+10;
-  const H=AXIS_Y*2+30;
+  const placed=layout(W);
+  const small=Math.max(9,fs-1);
+  const dotR=Math.max(4,Math.round(fs*0.44));
+  const ROW_H=fs*2.5+dotR*2+6;
+  const UP_BASE=20, DOWN_BASE=14+small+dotR+8; // below, the years on the axis come first
+  const height=side=>ROW_H*Math.max(1,...placed.filter(p=>p.ev.up===side).map(p=>p.row+1));
+  const AXIS_Y=UP_BASE+height(1)+6;
+  const H=AXIS_Y+DOWN_BASE+height(0)+6;
 
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   svg.setAttribute('width',W);
   svg.setAttribute('height',H);
 
-  const textFill='var(--text)';
   const textMuted='var(--text3)';
   const borderColor='var(--border2)';
 
   svg.appendChild(mk('line',{x1:MARGIN,y1:AXIS_Y,x2:W-MARGIN,y2:AXIS_Y,stroke:borderColor,'stroke-width':'3','stroke-linecap':'round'}));
 
+  // Every stem goes under every label.
+  placed.forEach(p=>{
+    const {ev,ex,row}=p;
+    p.dotY=ev.up?AXIS_Y-UP_BASE-row*ROW_H:AXIS_Y+DOWN_BASE+row*ROW_H;
+    const stem=mk('line',{x1:ex,y1:ev.up?AXIS_Y-2:AXIS_Y+2,x2:ex,y2:p.dotY,stroke:cats[ev.c],'stroke-width':'1.5','stroke-opacity':'0.4'});
+    stem.dataset.c=ev.c;
+    svg.appendChild(stem);
+  });
+
   const ticks=[-3000,-2500,-2000,-1500,-1000,-500,0,500,1000,1500];
   ticks.forEach(y=>{
     const tx=xpos(y,W);
     svg.appendChild(mk('line',{x1:tx,y1:AXIS_Y-7,x2:tx,y2:AXIS_Y+7,stroke:borderColor,'stroke-width':'1'}));
-    const tl=mk('text',{x:tx,y:AXIS_Y+14,'text-anchor':'middle','dominant-baseline':'hanging',fill:textMuted,'font-size':Math.max(9,fs-1),'font-family':'system-ui,sans-serif'});
-    tl.textContent=y<0?Math.abs(y)+' BCE':(y===0?'0':y+' CE');
+    const text=y===0?'0':yearText(y);
+    const half=textWidth(text,small)/2+2;
+    const tl=mk('text',{class:'tick',x:Math.min(tx,W-half),y:AXIS_Y+14,'text-anchor':'middle','dominant-baseline':'hanging',fill:textMuted,'font-size':small,'font-family':'system-ui,sans-serif'});
+    tl.textContent=text;
     svg.appendChild(tl);
   });
 
-  const upBuckets={}, dnBuckets={};
-  events.forEach(ev=>{
-    const bw=Math.max(1,(W-MARGIN*2)/RANGE*120);
-    const bkt=Math.floor(xpos(ev.y,W)/bw);
-    const buckets=ev.up?upBuckets:dnBuckets;
-    buckets[bkt]=(buckets[bkt]||0)+1;
-    const idx=buckets[bkt]-1;
-    const stemH=STEM_BASE+idx*STEP;
-    const col=cats[ev.c]||'#888';
-    const ex=xpos(ev.y,W);
-    const dotR=Math.max(4,Math.round(fs*0.44));
-    const dotY=ev.up?AXIS_Y-stemH:AXIS_Y+stemH;
-    const lblY=ev.up?dotY-dotR-3:dotY+dotR+3;
+  placed.forEach(({ev,ex,lx,dotY})=>{
+    const col=cats[ev.c];
+    const yr=yearText(ev.y);
+    const nameY=ev.up?dotY-dotR-5-small*1.2:dotY+dotR+3+fs;
+    const yearY=ev.up?dotY-dotR-5:nameY+small*1.2;
 
-    const g=document.createElementNS(ns,'g');
-    g.setAttribute('class','ev-g');
+    const g=mk('g',{class:'ev-g',role:'button',tabindex:'0','aria-label':`${ev.n}, ${yr}, ${ev.c}`});
     g.dataset.c=ev.c;
-    g.style.cursor='pointer';
 
-    g.appendChild(mk('line',{x1:ex,y1:ev.up?AXIS_Y-2:AXIS_Y+2,x2:ex,y2:dotY,stroke:col,'stroke-width':'1.5','stroke-opacity':'0.4'}));
     const dot=mk('circle',{cx:ex,cy:dotY,r:dotR,fill:col,stroke:'var(--bg)','stroke-width':'1.5'});
     g.appendChild(dot);
 
-    const yr=ev.y<0?Math.abs(ev.y)+' BCE':ev.y+' CE';
-    const nm=mk('text',{x:ex,y:ev.up?lblY-fs*1.15:lblY,'text-anchor':'middle','dominant-baseline':ev.up?'auto':'hanging',fill:col,'font-size':fs,'font-weight':'500','font-family':'system-ui,sans-serif'});
+    const nm=mk('text',{x:lx,y:nameY,'text-anchor':'middle',fill:col,'font-size':fs,'font-weight':'500','font-family':'system-ui,sans-serif'});
     nm.textContent=ev.n;
     g.appendChild(nm);
 
-    const yrT=mk('text',{x:ex,y:ev.up?lblY:lblY+fs*1.2,'text-anchor':'middle','dominant-baseline':ev.up?'auto':'hanging',fill:col,'font-size':Math.max(9,fs-1),'font-family':'system-ui,sans-serif','opacity':'0.7'});
+    const yrT=mk('text',{x:lx,y:yearY,'text-anchor':'middle',fill:col,'font-size':small,'font-family':'system-ui,sans-serif'});
     yrT.textContent=yr;
     g.appendChild(yrT);
 
-    g.addEventListener('click',()=>{
+    const choose=()=>{
       svg.querySelectorAll('.ev-g circle').forEach(c=>{ c.setAttribute('stroke','var(--bg)'); c.setAttribute('stroke-width','1.5'); });
-      dot.setAttribute('stroke','#fff');
+      dot.setAttribute('stroke','var(--text)');
       dot.setAttribute('stroke-width','3');
       detailEl.innerHTML=`<div class="dt" style="color:${col}">${ev.n} — ${yr}</div><div>${ev.d}</div><div class="ref">Source: ${ev.r}</div>`;
+    };
+    g.addEventListener('click',choose);
+    g.addEventListener('keydown',e=>{
+      if(e.key!=='Enter'&&e.key!==' ') return;
+      e.preventDefault(); // Space would scroll the page
+      choose();
     });
     g.addEventListener('mouseenter',()=>dot.setAttribute('r',dotR+2));
     g.addEventListener('mouseleave',()=>dot.setAttribute('r',dotR));

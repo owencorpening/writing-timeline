@@ -1,0 +1,24 @@
+# Opens the page in headless Chrome, on each pull request. Nothing is published.
+name: Tests
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # The Chrome it opens is already on this machine.
+      - run: python3 -m venv .venv && .venv/bin/pip install -q playwright
+      - run: .venv/bin/python -m unittest discover -s tests -v
